@@ -2,7 +2,8 @@ patch:
   schema_list:
     - schema: flypy_simp
     - schema: quanpin
-    - schema: t9
+    - schema: t9_quanpin
+    - schema: t9_shuangpin
 
   switcher/caption: 方案选单
   switcher/hotkeys/=: [ Control+grave ]  # 仅保留 <C-`>, 去掉 <F4>

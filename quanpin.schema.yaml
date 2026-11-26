@@ -1,6 +1,6 @@
 schema:
   schema_id: quanpin
-  name: 拼音
+  name: 拼音（全拼）
   version: "0.1"
   author:
     - 小鹤双拼到全拼的转换 by lxhillwind

@@ -1,6 +1,6 @@
 schema:
-  schema_id: t9
-  name: 九宫格
+  schema_id: t9_shuangpin
+  name: 九宫格双拼
   version: "0.1"
   author:
     # https://zhuanlan.zhihu.com/p/107201990
@@ -25,7 +25,7 @@ switches:
 config_patch:
   translator:
     dictionary: flypy_simp
-    prism: t9
+    prism: t9_shuangpin
 
   speller/alphabet: '123456789'
   speller/algebra/=:
@@ -113,8 +113,8 @@ __patch:
 
   - menu/page_size: 9
 
-  - t9.custom.yaml:/patch?
+  - t9_shuangpin.custom.yaml:/patch?
 
-# 在电脑上, 可加入到 t9.custom.yaml:
+# 在电脑上, 可加入到 t9_shuangpin.custom.yaml:
 # patch:
-#   __include: t9.schema.yaml:/config_numpad
+#   __include: t9_shuangpin.schema.yaml:/config_numpad

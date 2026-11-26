@@ -1,42 +1,298 @@
 # trime.custom.yaml
 patch:
-  preset_keyboards/flypy_simp/import_preset: qwerty
-  preset_keyboards/quanpin/import_preset: qwerty
 
-  preset_keys/Keyboard_eng: {label: En, send: Eisu_toggle, select: eng}
+  # 按键换成简体中文 {{{
+  preset_keys/Home/label: 行首
+  preset_keys/End/label: 行尾
+  preset_keys/Page_Up/label: 上页
+  preset_keys/Page_Down/label: 下页
+  preset_keys/select_all/label: 全选
+  preset_keys/cut/label: 剪切
+  preset_keys/copy/label: 复制
+  preset_keys/paste/label: 粘贴
+  preset_keys/undo/label: 撤销
+  preset_keys/redo/label: 重做
+  preset_keys/Delete/label: 删除
+  preset_keys/BackSpace/label: 退格
+  preset_keys/Escape/label: 取消
 
-  # 让英文键盘的切换键是返回上一个键盘 (即九宫格).
-  preset_keyboards/eng/import_preset: qwerty
-  # TODO: 无效.
-  preset_keyboards/eng/keys/@30/click: Keyboard_default
+  preset_keys/Keyboard_symbols/label: 符号
+  preset_keys/Keyboard_number/label: 数字
+  preset_keys/Keyboard_mini/label: 迷你
+  preset_keys/Keyboard_letter/label: 字母
+  preset_keys/Keyboard_default/label: 返回
+  preset_keys/Keyboard_switch/label: 键盘
+  # }}}
 
-  preset_keyboards/t9:
-    name: 9键
+  # 方向键可连选 {{{
+  preset_keys/Up/repeatable: true
+  preset_keys/Down/repeatable: true
+  preset_keys/Left/repeatable: true
+  preset_keys/Right/repeatable: true
+  # }}}
+
+  # 启用 popup {{{
+  "style/popup_width": 38
+  "style/popup_height": 48
+  "style/popup_key_height": 48
+  "style/popup_bottom_margin": 68
+  "style/popup_text_size": 23
+  # }}}
+
+  # 键盘 gap {{{
+  "style/keyboard_height": 240
+  "style/horizontal_gap": 6
+  "style/vertical_gap": 14
+  "style/round_corner": 4
+  "preset_keyboards/symbols/vertical_gap": 4
+  "preset_keyboards/number/vertical_gap": 4
+  # }}}
+
+  # 交换默认数字键盘的左下角等号和切换键 {{{
+  "preset_keyboards/number/keys/@20":
+    click: Keyboard_default
+    long_click: Keyboard_symbols
+  "preset_keyboards/number/keys/@21":
+    click: "="
+  # }}}
+
+  preset_keys/Mode_switch/states: [中文, EN]
+  preset_keys/space/+:
+    repeatable: true
+    slide_cursor: true
+  preset_keys/BackSpace2:
+    __include: trime:/preset_keys/BackSpace
+    slide_delete: true
+
+  # preset_keyboards/flypy_simp/import_preset: default
+  preset_keyboards/quanpin/import_preset: default
+
+  # 默认键盘 {{{
+  preset_keyboards/default: &custom_default_keyboard
+    author: "lxhillwind (copied from f5a)"
+    name: 26键默认布局
+    lock: true
+    width: 10
+    ascii_mode: 0
+    keys:
+      - {click: q, swipe_up: 1, swipe_down: {commit: '!'}, label_symbol: 1, popup: [1, Q]}
+      - {click: w, swipe_up: 2, swipe_down: {commit: '@'}, label_symbol: 2, popup: [2, W]}
+      - {click: e, swipe_up: 3, swipe_down: {commit: '#'}, label_symbol: 3, popup: [3, E]}
+      - {click: r, swipe_up: 4, swipe_down: {commit: '$'}, label_symbol: 4, popup: [4, R]}
+      - {click: t, swipe_up: 5, swipe_down: {commit: '%'}, label_symbol: 5, popup: [5, T]}
+      - {click: y, swipe_up: 6, swipe_down: {commit: '^'}, label_symbol: 6, popup: [6, Y]}
+      - {click: u, swipe_up: 7, swipe_down: {commit: '&'}, label_symbol: 7, popup: [7, U]}
+      - {click: i, swipe_up: 8, swipe_down: {commit: '*'}, label_symbol: 8, popup: [8, I]}
+      - {click: o, swipe_up: 9, swipe_down: {commit: '('}, label_symbol: 9, popup: [9, O]}
+      - {click: p, swipe_up: 0, swipe_down: {commit: ')'}, label_symbol: 0, popup: [0, P]}
+      # ---
+      - {width: 5}
+      - {click: a, swipe_up: '$', swipe_down: {commit: '$'}, swipe_right: select_all, label_symbol: '$ 全选', popup: ["$", A]}
+      - {click: s, swipe_up: '~', swipe_down: {commit: '~'}, swipe_right: '@', label_symbol: '~ @', popup: ['~', '@', S]}
+      - {click: d, swipe_up: '*', swipe_down: {commit: '*'}, swipe_right: {commit: '+'}, label_symbol: '* +', popup: ['*', "+", D]}
+      - {click: f, swipe_up: '_', swipe_down: {commit: '_'}, swipe_right: {commit: '-'}, label_symbol: '_ -', popup: ["_", "-", F]}
+      - {click: g, swipe_up: '%', swipe_down: {commit: '%'}, swipe_right: {commit: '='}, label_symbol: '% =', popup: ['%', "=", G]}
+      - {click: h, swipe_up: '/', swipe_down: {commit: '/'}, label_symbol: '/', popup: ["/", H]}
+      - {click: j, swipe_up: '#', swipe_down: {commit: '#'}, swipe_right: {commit: '&'}, label_symbol: '# &', popup: ["#", '&', J]}
+      - {click: k, swipe_up: '(', swipe_down: {commit: '('}, swipe_right: {commit: '<'}, label_symbol: '( <', popup: ["(", "[", "{", K, "【", "《", "<", "≤"]}
+      - {click: l, swipe_up: ')', swipe_down: {commit: ')'}, swipe_right: {commit: '>'}, label_symbol: ') >', popup: [")", "]", "}", L, "】", "》", ">", "≥"]}
+      - {width: 5}
+      # ---
+      - {click: Shift_L, swipe_up: liquid_keyboard_switch, label_symbol: '更多', popup: ["/", Shift_L], width: 15}
+      - {click: z, swipe_up: "'", swipe_down: {commit: "'"}, swipe_right: undo, label_symbol: ''' 撤销', popup: ["'", Z]}
+      - {click: x, swipe_up: ':', swipe_down: {commit: ':'}, swipe_right: cut, label_symbol: ': 剪切', popup: [":", X]}
+      - {click: c, swipe_up: '"', swipe_down: {commit: '"'}, swipe_right: copy, label_symbol: '" 复制', popup: ['"', C]}
+      - {click: v, swipe_up: '?', swipe_down: {commit: '?'}, swipe_right: paste, label_symbol: '? 粘贴', popup: ["?", V]}
+      - {click: b, swipe_up: '!', swipe_down: {commit: '!'}, swipe_right: {commit: '`'}, label_symbol: '! `', popup: ["!", '`', B]}
+      - {click: n, swipe_up: ';', swipe_down: {commit: ';'}, swipe_right: {commit: '^'}, label_symbol: '; ^', popup: [";", '^', N]}
+      - {click: m, swipe_up: '\', swipe_down: {commit: '\'}, swipe_right: {commit: '……'}, label_symbol: '\ ……', popup: ['\', '……', M]}
+      # when slide_delete, swipe_left / swipe_right does not work.
+      #- {swipe_up: Escape, label_symbol: 'Esc', click: BackSpace2, width: 15}
+      - {swipe_left: Escape, click: BackSpace, width: 15}
+      # ---
+      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15}
+      # TODO 筛选一些合适的按键在这里.
+      - {click: ',', swipe_down: {commit: ','}, popup: [Left, Right], width: 10}
+      - {click: Mode_switch, swipe_up: Menu, long_click: Menu, width: 10}
+      - {click: space, width: 40}
+      # TODO 筛选一些合适的按键在这里.
+      - {click: '.', swipe_down: {commit: '.'}, label: ' 。', popup: ['%', '&', '_', ';'], width: 10}
+      - {click: Return, width: 15}
+  # }}}
+
+  preset_keyboards/t9_shuangpin:  # {{{
+    name: 九宫格双拼
+    lock: true
     author: 'lxhillwind'
     ascii_mode: 0
-    width: 23
-    height: 50
+    ascii_keyboard: letter
+    width: 15
+    height: 44
+    vertical_gap: 4
     keys:
-      - {width: 15, label: '符', click: Keyboard_symbols}
-      - {label: 'sz', click: '1', swipe_up: KP_1}
-      - {label: 'abc', click: '2', swipe_up: KP_2}
-      - {label: 'def', click: '3', swipe_up: KP_3}
-      - {width: 16, click: BackSpace, swipe_left: Escape}
+      - {width: 40}
+      - {width: 15, label: 'sz', click: '1', swipe_up: KP_1}
+      - {width: 15, label: 'abc', click: '2', swipe_up: KP_2}
+      - {width: 15, label: 'def', click: '3', swipe_up: KP_3}
+      - {width: 15, click: BackSpace, swipe_left: Escape}
 
-      - {width: 15, click: Keyboard_number}
-      - {label: 'ghi', click: '4', swipe_up: KP_4}
-      - {label: 'jkl', click: '5', swipe_up: KP_5}
-      - {label: 'mno', click: '6', swipe_up: KP_6}
-      - {width: 16, click: undo}
+      - {width: 40}
+      - {width: 15, label: 'ghi', click: '4', swipe_up: KP_4}
+      - {width: 15, label: 'jkl', click: '5', swipe_up: KP_5}
+      - {width: 15, label: 'mno', click: '6', swipe_up: KP_6}
+      - {width: 15, click: ",", popup: ['?', '!', ':', ';', '\', '"', '^', '%'], swipe_up: Keyboard_symbols, label_symbol: "符号"}
 
-      - {width: 15, click: IME_switch}
-      - {label: 'pqr', click: '7', swipe_up: KP_7}
-      - {label: 'tuv', click: '8', swipe_up: KP_8}
-      - {label: 'wxy', click: '9', swipe_up: KP_9}
-      - {width: 16, click: redo}
+      - {width: 40}
+      - {width: 15, label: 'pqr', click: '7', swipe_up: KP_7}
+      - {width: 15, label: 'tuv', click: '8', swipe_up: KP_8}
+      - {width: 15, label: 'wxy', click: '9', swipe_up: KP_9}
+      # TODO 定义单手优化的 symbol keyboard; popup 中定义常用符号.
+      - {width: 15, click: ".", popup: ['(', '[', '{', ')', ']', '}', '<', '>'], swipe_up: Keyboard_number, label_symbol: "数字"}
 
-      - {width: 15, click: Keyboard_eng, long_click: Menu}
-      - {width: 15, click: ','}
-      - {width: 39, click: space}
-      - {width: 15, click: .}
-      - {width: 16, click: Return, composing: Return1, long_click: CommitComment}
+      - {width: 40}
+      - {width: 15, click: Shift_L}
+      - {width: 25, click: space, label_symbol: "0", swipe_up: {commit: "0"}}
+      - {width: 20, click: Return}
+
+      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15}
+      - {width: 10}
+      - {width: 10, click: ToT9English2, long_click: Menu, swipe_up: Menu}
+      - {width: 65}
+  # }}}
+
+  preset_keyboards/t9_quanpin:  # {{{
+    name: 九宫格全拼
+    author: "lxhillwind"
+    lock: true
+    ascii_mode: 0
+    reset_ascii_mode: true
+    width: 20
+    height: 44
+    vertical_gap: 4
+    keys:
+      - {width: 40}
+      - {width: 15, label: "分词", click: "'", label_symbol: "1", swipe_up: {commit: "1"}}
+      - {width: 15, label: "abc", popup: [a,b,c], click: "2", label_symbol: "2", swipe_up: {commit: "2"}}
+      - {width: 15, label: "def", popup: [d,e,f], click: "3", label_symbol: "3", swipe_up: {commit: "3"}}
+      - {width: 15, click: BackSpace, swipe_left: Escape}
+
+      - {width: 40}
+      - {width: 15, label: "ghi", popup: [g,h,i], click: "4", label_symbol: "4", swipe_up: {commit: "4"}}
+      - {width: 15, label: "jkl", popup: [j,k,l], click: "5", label_symbol: "5", swipe_up: {commit: "5"}, swipe_left: Left, swipe_right: Right}
+      - {width: 15, label: "mno", popup: [m,n,o], click: "6", label_symbol: "6", swipe_up: {commit: "6"}}
+      - {width: 15, click: ",", popup: ['?', '!', ':', ';', '\', '"', '^', '%'], swipe_up: Keyboard_symbols, label_symbol: "符号"}
+
+      - {width: 40}
+      - {width: 15, label: "pqrs", popup: [p,q,r,s], click: "7", label_symbol: "7", swipe_up: {commit: "7"}}
+      - {width: 15, label: "tuv", popup: [t,u,v], click: "8", label_symbol: "8", swipe_up: {commit: "8"}}
+      - {width: 15, label: "wxyz", popup: [w,x,y,z], click: "9", label_symbol: "9", swipe_up: {commit: "9"}}
+      # TODO 定义单手优化的 symbol keyboard; popup 中定义常用符号.
+      - {width: 15, click: ".", popup: ['(', '[', '{', ')', ']', '}', '<', '>'], swipe_up: Keyboard_number, label_symbol: "数字"}
+
+      - {width: 40}
+      - {width: 15, click: Shift_L}
+      - {width: 25, click: space, label_symbol: "0", swipe_up: {commit: "0"}}
+      - {width: 20, click: Return}
+
+      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15}
+      - {width: 10}
+      - {width: 10, click: ToT9English, long_click: Menu, swipe_up: Menu}
+      - {width: 65}
+  # }}}
+
+  # 九宫格全拼的中英文切换键. {{{
+  preset_keys/ToT9English:
+    label: 中文
+    send: Eisu_toggle
+    select: t9_english
+
+  preset_keys/ToT9Chinese:
+    label: EN
+    send: Eisu_toggle
+    select: t9_quanpin
+
+  preset_keyboards/t9_english:
+    __patch:
+      - *custom_default_keyboard
+      - ascii_mode: 1
+        reset_ascii_mode: true
+        keys/@32/click: ToT9Chinese
+  # }}}
+
+  # 九宫格双拼的中英文切换键. {{{
+  preset_keys/ToT9English2:
+    label: 中文
+    send: Eisu_toggle
+    select: t9_english_2
+
+  preset_keys/ToT9Chinese2:
+    label: EN
+    send: Eisu_toggle
+    select: t9_shuangpin
+
+  preset_keyboards/t9_english_2:
+    __patch:
+      - *custom_default_keyboard
+      - ascii_mode: 1
+        reset_ascii_mode: true
+        keys/@32/click: ToT9Chinese2
+  # }}}
+
+  # 编辑区 {{{
+  preset_keys/Keyboard_editor:
+    label: 编辑
+    send: Eisu_toggle
+    select: editor
+
+  preset_keys/Editor_select:
+    label: 选择
+    send: Shift_L
+    shift_lock: click
+
+  preset_keyboards/editor:
+    name: 编辑
+    width: 16.6
+    keys:
+      - {click: select_all}
+      - {click: Home}
+      - {click: Up}
+      - {label: 'End', click: End}
+      - {click: Page_Up}
+      - {click: BackSpace, swipe_up: Escape, long_click: Escape, width: 17}
+
+      - {click: cut}
+      - {click: Left}
+      - {click: Editor_select}
+      - {click: Right}
+      - {click: Page_Down}
+      - {click: copy, width: 17}
+
+      - {click: undo}
+      - {click: redo}
+      - {click: Down}
+      - {click: paste}
+      - {click: Delete}
+      - {click: Escape, width: 17}
+
+      - {click: Keyboard_default, width: 20}
+      - {click: Keyboard_number, width: 20}
+      - {click: space, width: 40}
+      - {click: Return, width: 20}
+  # }}}
+
+  # 顶部工具栏 {{{
+  tool_bar/button_spacing: 5
+  tool_bar/buttons:
+    - foreground:
+        style: "ic@keyboard_close"
+      action: Hide    
+    - foreground:
+        style: "ic@emoticon"
+      action: liquid_keyboard_emoji
+    - foreground:
+        style: "ic@clipboard"
+      action: clipboard_window
+    - foreground:
+        style: "ic@cursor_text"
+      action: Keyboard_editor
+  # }}}

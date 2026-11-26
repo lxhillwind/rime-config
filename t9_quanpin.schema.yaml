@@ -1,0 +1,92 @@
+schema:
+  schema_id: t9_quanpin
+  name: 九宫格全拼
+  version: "0.1"
+  description: |
+    标准九宫格全拼, 共用 flypy_simp 词库.
+  dependencies: []
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [中文, 西文]
+  - name: ascii_punct
+    states: [中文标点, 英文标点]
+
+config_patch:
+  translator:
+    dictionary: flypy_simp
+    prism: t9_quanpin
+
+  speller/alphabet: '23456789'
+  speller/delimiter: "'"
+  speller/algebra/=:
+    - xform/^(..)_.*$/$1/  # 去掉辅助码
+    # 双拼转全拼
+    #
+    - xform/^aa$/a/
+    - xform/^oo$/o/
+    - xform/^ee$/e/
+    #
+    - xform/^ah$/ang/
+    - xform/^eg$/eng/
+    #
+    - xform/^(.)b$/$1in/
+    - xform/^(.)c$/$1ao/
+    - xform/^(.)d$/$1ai/
+    - xform/^(.)f$/$1en/
+    - xform/^(.)g$/$1eng/
+    - xform/^(.)h$/$1ang/
+    - xform/^(.)j$/$1an/
+    - xform/^([bdjlmnpqtxy])k$/$1ing/
+    - xform/^([ghkuiv])k$/$1uai/
+    - xform/^([bjlnqx])l$/$1iang/
+    - xform/^([ghkuiv])l$/$1uang/
+    - xform/^(.)m$/$1ian/
+    - xform/^([^ae])n$/$1iao/
+    # 字表里有 lo 读音的只有 (咯); 一并转换为 luo.
+    - xform/^([^abfmpwy])o$/$1uo/
+    - xform/^(.)p$/$1ie/
+    - xform/^(.)q$/$1iu/
+    - xform/^([^e])r$/$1uan/
+    - xform/^([jqx])s$/$1iong/
+    - xform/^([^jqx])s$/$1ong/
+    - xform/^([jqxy])t$/$1ue/
+    - xform/^([ln])t$/$1ve/
+    - xform/^([^ln])v$/$1ui/
+    - xform/^(.)w$/$1ei/
+    - xform/^([djlqx])x$/$1ia/
+    - xform/^([^djlqx])x$/$1ua/
+    - xform/^(.)y$/$1un/
+    - xform/^(.)z$/$1ou/
+    #
+    - xform/^u(.*)$/sh$1/
+    - xform/^i(.*)$/ch$1/
+    - xform/^v(.*)$/zh$1/
+
+    # 修复 "咯 (lo)" 在转为全拼后缺失的问题; 配置的读音来自 cn_dicts/fix_lo.dict.yaml
+    - xform/^olo$/lo/
+
+    - xlit/abcdefghijklmnopqrstuvwxyz/22233344455566677778889999/
+
+
+  engine/translators:
+    - punct_translator
+    - script_translator
+  engine/filters:
+    - uniquifier
+
+  key_binder/bindings/=:
+    - {when: has_menu, accept: Left, send: Up}
+    - {when: has_menu, accept: Right, send: Down}
+    - {when: has_menu, accept: semicolon, send: Down}
+    - {when: has_menu, accept: bracketleft, send: Page_Up}
+    - {when: has_menu, accept: bracketright, send: Page_Down}
+    - {when: composing, accept: Control+BackSpace, send: Escape}
+    - {when: has_menu, accept: Control+1, send: Shift+Delete}
+
+__patch:
+  - flypy_simp.schema.yaml:/config_base
+  - flypy_simp.schema.yaml:/config_keybinding
+  - config_patch
+  - t9_quanpin.custom.yaml:/patch?
