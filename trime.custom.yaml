@@ -56,6 +56,26 @@ patch:
     click: "="
   # }}}
 
+  # 默认符号键盘的部分字符上滑输入 {{{
+  "preset_keyboards/symbols/keys/@10/+": {swipe_up: {commit: '`'}}
+
+  "preset_keyboards/symbols/keys/@20/+": {swipe_up: {commit: '{'}}
+  "preset_keyboards/symbols/keys/@21/+": {swipe_up: {commit: '}'}}
+  "preset_keyboards/symbols/keys/@22/+": {swipe_up: {commit: '【'}}
+  "preset_keyboards/symbols/keys/@23/+": {swipe_up: {commit: '】'}}
+  "preset_keyboards/symbols/keys/@24/+": {swipe_up: {commit: '『'}}
+  "preset_keyboards/symbols/keys/@25/+": {swipe_up: {commit: '』'}}
+  "preset_keyboards/symbols/keys/@26/+": {swipe_up: {commit: '|'}}
+  "preset_keyboards/symbols/keys/@27/+": {swipe_up: {commit: '√'}}
+
+  "preset_keyboards/symbols/keys/@31/+": {swipe_up: {commit: '_'}}
+
+  "preset_keyboards/symbols/keys/@33/+": {swipe_up: {commit: '《'}}
+  "preset_keyboards/symbols/keys/@34/+": {swipe_up: {commit: '》'}}
+  "preset_keyboards/symbols/keys/@35/+": {swipe_up: {commit: '‘'}}
+  "preset_keyboards/symbols/keys/@36/+": {swipe_up: {commit: '’'}}
+  # }}}
+
   preset_keys/Mode_switch/states: [中文, EN]
   preset_keys/space/+:
     repeatable: true
@@ -92,7 +112,7 @@ patch:
       - {click: d, swipe_up: '*', swipe_down: {commit: '*'}, swipe_right: {commit: '+'}, label_symbol: '* +', popup: ['*', "+", D]}
       - {click: f, swipe_up: '_', swipe_down: {commit: '_'}, swipe_right: {commit: '-'}, label_symbol: '_ -', popup: ["_", "-", F]}
       - {click: g, swipe_up: '%', swipe_down: {commit: '%'}, swipe_right: {commit: '='}, label_symbol: '% =', popup: ['%', "=", G]}
-      - {click: h, swipe_up: '/', swipe_down: {commit: '/'}, label_symbol: '/', popup: ["/", H]}
+      - {click: h, swipe_up: '/', swipe_down: {commit: '/'}, swipe_right: {commit: '^'}, label_symbol: '/ ^', popup: ["/", '^', H]}
       - {click: j, swipe_up: '#', swipe_down: {commit: '#'}, swipe_right: {commit: '&'}, label_symbol: '# &', popup: ["#", '&', J]}
       - {click: k, swipe_up: '(', swipe_down: {commit: '('}, swipe_right: {commit: '<'}, label_symbol: '( <', popup: ["(", "[", "{", K, "【", "《", "<", "≤"]}
       - {click: l, swipe_up: ')', swipe_down: {commit: ')'}, swipe_right: {commit: '>'}, label_symbol: ') >', popup: [")", "]", "}", L, "】", "》", ">", "≥"]}
@@ -104,8 +124,8 @@ patch:
       - {click: c, swipe_up: '"', swipe_down: {commit: '"'}, swipe_right: copy, label_symbol: '" 复制', popup: ['"', C]}
       - {click: v, swipe_up: '?', swipe_down: {commit: '?'}, swipe_right: paste, label_symbol: '? 粘贴', popup: ["?", V]}
       - {click: b, swipe_up: '!', swipe_down: {commit: '!'}, swipe_right: {commit: '`'}, label_symbol: '! `', popup: ["!", '`', B]}
-      - {click: n, swipe_up: ';', swipe_down: {commit: ';'}, swipe_right: {commit: '^'}, label_symbol: '; ^', popup: [";", '^', N]}
-      - {click: m, swipe_up: '\', swipe_down: {commit: '\'}, swipe_right: {commit: '……'}, label_symbol: '\ ……', popup: ['\', '……', M]}
+      - {click: n, swipe_up: ';', swipe_down: {commit: ';'}, swipe_right: {commit: '……'}, label_symbol: '; ……', popup: [";", '……', N]}
+      - {click: m, swipe_up: '\', swipe_down: {commit: '\'}, swipe_right: {commit: '|'}, label_symbol: '\ |', popup: ['\', '|', M]}
       # when slide_delete, swipe_left / swipe_right does not work.
       #- {swipe_up: Escape, label_symbol: 'Esc', click: BackSpace2, width: 15}
       - {swipe_left: Escape, click: BackSpace, width: 15}
