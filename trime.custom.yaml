@@ -101,6 +101,9 @@ patch:
   preset_keys/BackWord:
     label: 删词
     send: Control+BackSpace
+  preset_keys/Shift_L_DoubleClick:
+    __include: trime:/preset_keys/Shift_L
+    shift_lock: click
 
   # preset_keyboards/flypy_simp/import_preset: default
   preset_keyboards/quanpin/import_preset: default
@@ -136,7 +139,7 @@ patch:
       - {click: l, swipe_up: ')', swipe_down: {commit: ')'}, swipe_right: {commit: '>'}, label_symbol: ') >', popup: [")", "]", "}", L, "】", "》", ">", "≥"]}
       - {width: 5}
       # ---
-      - {click: Shift_L, swipe_up: liquid_keyboard_switch, label_symbol: '更多', popup: ["/", Shift_L], width: 15, key_back_color: bgn, key_text_color: tgn}
+      - {click: Shift_L, double_click: Shift_L_DoubleClick, swipe_up: liquid_keyboard_switch, label_symbol: '更多', width: 15, key_back_color: bgn, key_text_color: tgn}
       - {click: z, swipe_up: "'", swipe_down: {commit: "'"}, swipe_right: undo, label_symbol: ''' 撤销', popup: ["'", Z]}
       - {click: x, swipe_up: ':', swipe_down: {commit: ':'}, swipe_right: cut, label_symbol: ': 剪切', popup: [":", X]}
       - {click: c, swipe_up: '"', swipe_down: {commit: '"'}, swipe_right: copy, label_symbol: '" 复制', popup: ['"', C]}
