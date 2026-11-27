@@ -1,6 +1,24 @@
 # trime.custom.yaml
 patch:
 
+  # 可选文件覆盖主题 {{{
+  fallback_colors/+:
+    bkg: key_back_color
+    tkg: key_text_color
+    benter: key_back_color
+    tenter: key_text_color
+    bgn: key_back_color
+    tgn: key_text_color
+    bbs: key_back_color
+    tbs: key_text_color
+  preset_color_schemes/+:
+    __patch:
+      - trime-color-scheme.yaml:/preset_color_schemes?
+  # }}}
+
+  # TODO: 当前设置无效.
+  preedit/alpha: 1  # 默认 0.8, 默认主题在某些背景下不好辨认.
+
   # 按键换成简体中文 {{{
   preset_keys/Home/label: 行首
   preset_keys/End/label: 行尾
@@ -80,9 +98,9 @@ patch:
   preset_keys/space/+:
     repeatable: true
     slide_cursor: true
-  preset_keys/BackSpace2:
-    __include: trime:/preset_keys/BackSpace
-    slide_delete: true
+  preset_keys/BackWord:
+    label: 删词
+    send: Control+BackSpace
 
   # preset_keyboards/flypy_simp/import_preset: default
   preset_keyboards/quanpin/import_preset: default
@@ -118,7 +136,7 @@ patch:
       - {click: l, swipe_up: ')', swipe_down: {commit: ')'}, swipe_right: {commit: '>'}, label_symbol: ') >', popup: [")", "]", "}", L, "】", "》", ">", "≥"]}
       - {width: 5}
       # ---
-      - {click: Shift_L, swipe_up: liquid_keyboard_switch, label_symbol: '更多', popup: ["/", Shift_L], width: 15}
+      - {click: Shift_L, swipe_up: liquid_keyboard_switch, label_symbol: '更多', popup: ["/", Shift_L], width: 15, key_back_color: bgn, key_text_color: tgn}
       - {click: z, swipe_up: "'", swipe_down: {commit: "'"}, swipe_right: undo, label_symbol: ''' 撤销', popup: ["'", Z]}
       - {click: x, swipe_up: ':', swipe_down: {commit: ':'}, swipe_right: cut, label_symbol: ': 剪切', popup: [":", X]}
       - {click: c, swipe_up: '"', swipe_down: {commit: '"'}, swipe_right: copy, label_symbol: '" 复制', popup: ['"', C]}
@@ -126,18 +144,24 @@ patch:
       - {click: b, swipe_up: '!', swipe_down: {commit: '!'}, swipe_right: {commit: '`'}, label_symbol: '! `', popup: ["!", '`', B]}
       - {click: n, swipe_up: ';', swipe_down: {commit: ';'}, swipe_right: {commit: '……'}, label_symbol: '; ……', popup: [";", '……', N]}
       - {click: m, swipe_up: '\', swipe_down: {commit: '\'}, swipe_right: {commit: '|'}, label_symbol: '\ |', popup: ['\', '|', M]}
-      # when slide_delete, swipe_left / swipe_right does not work.
-      #- {swipe_up: Escape, label_symbol: 'Esc', click: BackSpace2, width: 15}
-      - {swipe_left: Escape, click: BackSpace, width: 15}
+      # BackSpace: 滑动删除 / 清理候选输入 {{{
+      # 1. when slide_delete, swipe_left / swipe_right does not work.
+      # 2. trime 的 slide_delete 会造成不断变更: https://github.com/osfans/trime/issues/2068
+      # # preset_keys/BackSpace2:
+      # #   __include: trime:/preset_keys/BackSpace
+      # #   slide_delete: true
+      #- {swipe_up: Escape, label_symbol: 'Esc', click: BackSpace2, width: 15, key_back_color: bbs, key_text_color: tbs}
+      # }}}
+      - {swipe_left: BackWord, click: BackSpace, width: 15, key_back_color: bbs, key_text_color: tbs}
       # ---
-      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15}
+      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15, key_back_color: bgn, key_text_color: tgn}
       # TODO 筛选一些合适的按键在这里.
-      - {click: ',', swipe_down: {commit: ','}, popup: [Left, Right], width: 10}
+      - {click: ',', swipe_down: {commit: ','}, popup: [Left, Right], width: 10, key_back_color: bgn, key_text_color: tgn}
       - {click: Mode_switch, swipe_up: Menu, long_click: Menu, width: 10}
-      - {click: space, width: 40}
+      - {click: space, width: 40, key_back_color: bkg, key_text_color: tkg}
       # TODO 筛选一些合适的按键在这里.
-      - {click: '.', swipe_down: {commit: '.'}, label: ' 。', popup: ['%', '&', '_', ';'], width: 10}
-      - {click: Return, width: 15}
+      - {click: '.', swipe_down: {commit: '.'}, label: ' 。', popup: ['%', '&', '_', ';'], width: 10, key_back_color: bgn, key_text_color: tgn}
+      - {click: Return, width: 15, key_back_color: benter, key_text_color: tenter}
   # }}}
 
   preset_keyboards/t9_shuangpin:  # {{{
@@ -154,27 +178,27 @@ patch:
       - {width: 15, label: 'sz', click: '1', swipe_up: KP_1}
       - {width: 15, label: 'abc', click: '2', swipe_up: KP_2}
       - {width: 15, label: 'def', click: '3', swipe_up: KP_3}
-      - {width: 15, click: BackSpace, swipe_left: Escape}
+      - {width: 15, click: BackSpace, swipe_left: BackWord, key_back_color: bbs, key_text_color: tbs}
 
       - {width: 40}
       - {width: 15, label: 'ghi', click: '4', swipe_up: KP_4}
       - {width: 15, label: 'jkl', click: '5', swipe_up: KP_5}
       - {width: 15, label: 'mno', click: '6', swipe_up: KP_6}
-      - {width: 15, click: ",", popup: ['?', '!', ':', ';', '\', '"', '^', '%'], swipe_up: Keyboard_symbols, label_symbol: "符号"}
+      - {width: 15, click: ",", popup: ['?', '!', ':', ';', '\', '"', '^', '%'], swipe_up: Keyboard_symbols, label_symbol: "符号", key_back_color: bgn, key_text_color: tgn}
 
       - {width: 40}
       - {width: 15, label: 'pqr', click: '7', swipe_up: KP_7}
       - {width: 15, label: 'tuv', click: '8', swipe_up: KP_8}
       - {width: 15, label: 'wxy', click: '9', swipe_up: KP_9}
       # TODO 定义单手优化的 symbol keyboard; popup 中定义常用符号.
-      - {width: 15, click: ".", popup: ['(', '[', '{', ')', ']', '}', '<', '>'], swipe_up: Keyboard_number, label_symbol: "数字"}
+      - {width: 15, click: ".", popup: ['(', '[', '{', ')', ']', '}', '<', '>'], swipe_up: Keyboard_number, label_symbol: "数字", key_back_color: bgn, key_text_color: tgn}
 
       - {width: 40}
-      - {width: 15, click: Shift_L}
-      - {width: 25, click: space, label_symbol: "0", swipe_up: {commit: "0"}}
-      - {width: 20, click: Return}
+      - {width: 15, click: Shift_L, key_back_color: bgn, key_text_color: tgn}
+      - {width: 25, click: space, label_symbol: "0", swipe_up: {commit: "0"}, key_back_color: bkg, key_text_color: tkg}
+      - {width: 20, click: Return, key_back_color: benter, key_text_color: tenter}
 
-      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15}
+      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15, key_back_color: bgn, key_text_color: tgn}
       - {width: 10}
       - {width: 10, click: ToT9English2, long_click: Menu, swipe_up: Menu}
       - {width: 65}
@@ -194,27 +218,27 @@ patch:
       - {width: 15, label: "分词", click: "'", label_symbol: "1", swipe_up: {commit: "1"}}
       - {width: 15, label: "abc", popup: [a,b,c], click: "2", label_symbol: "2", swipe_up: {commit: "2"}}
       - {width: 15, label: "def", popup: [d,e,f], click: "3", label_symbol: "3", swipe_up: {commit: "3"}}
-      - {width: 15, click: BackSpace, swipe_left: Escape}
+      - {width: 15, click: BackSpace, swipe_left: BackWord, key_back_color: bbs, key_text_color: tbs}
 
       - {width: 40}
       - {width: 15, label: "ghi", popup: [g,h,i], click: "4", label_symbol: "4", swipe_up: {commit: "4"}}
       - {width: 15, label: "jkl", popup: [j,k,l], click: "5", label_symbol: "5", swipe_up: {commit: "5"}, swipe_left: Left, swipe_right: Right}
       - {width: 15, label: "mno", popup: [m,n,o], click: "6", label_symbol: "6", swipe_up: {commit: "6"}}
-      - {width: 15, click: ",", popup: ['?', '!', ':', ';', '\', '"', '^', '%'], swipe_up: Keyboard_symbols, label_symbol: "符号"}
+      - {width: 15, click: ",", popup: ['?', '!', ':', ';', '\', '"', '^', '%'], swipe_up: Keyboard_symbols, label_symbol: "符号", key_back_color: bgn, key_text_color: tgn}
 
       - {width: 40}
       - {width: 15, label: "pqrs", popup: [p,q,r,s], click: "7", label_symbol: "7", swipe_up: {commit: "7"}}
       - {width: 15, label: "tuv", popup: [t,u,v], click: "8", label_symbol: "8", swipe_up: {commit: "8"}}
       - {width: 15, label: "wxyz", popup: [w,x,y,z], click: "9", label_symbol: "9", swipe_up: {commit: "9"}}
       # TODO 定义单手优化的 symbol keyboard; popup 中定义常用符号.
-      - {width: 15, click: ".", popup: ['(', '[', '{', ')', ']', '}', '<', '>'], swipe_up: Keyboard_number, label_symbol: "数字"}
+      - {width: 15, click: ".", popup: ['(', '[', '{', ')', ']', '}', '<', '>'], swipe_up: Keyboard_number, label_symbol: "数字", key_back_color: bgn, key_text_color: tgn}
 
       - {width: 40}
-      - {width: 15, click: Shift_L}
-      - {width: 25, click: space, label_symbol: "0", swipe_up: {commit: "0"}}
-      - {width: 20, click: Return}
+      - {width: 15, click: Shift_L, key_back_color: bgn, key_text_color: tgn}
+      - {width: 25, click: space, label_symbol: "0", swipe_up: {commit: "0"}, key_back_color: bkg, key_text_color: tkg}
+      - {width: 20, click: Return, key_back_color: benter, key_text_color: tenter}
 
-      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15}
+      - {click: Keyboard_number, swipe_up: Keyboard_symbols, long_click: Keyboard_symbols, label_symbol: '符号', composing: Return, width: 15, key_back_color: bgn, key_text_color: tgn}
       - {width: 10}
       - {width: 10, click: ToT9English, long_click: Menu, swipe_up: Menu}
       - {width: 65}
@@ -278,7 +302,7 @@ patch:
       - {click: Up}
       - {label: 'End', click: End}
       - {click: Page_Up}
-      - {click: BackSpace, swipe_up: Escape, long_click: Escape, width: 17}
+      - {click: BackSpace, swipe_up: Escape, long_click: Escape, width: 17, key_back_color: bbs, key_text_color: tbs}
 
       - {click: cut}
       - {click: Left}
@@ -296,8 +320,8 @@ patch:
 
       - {click: Keyboard_default, width: 20}
       - {click: Keyboard_number, width: 20}
-      - {click: space, width: 40}
-      - {click: Return, width: 20}
+      - {click: space, width: 40, key_back_color: bkg, key_text_color: tkg}
+      - {click: Return, width: 20, key_back_color: benter, key_text_color: tenter}
   # }}}
 
   # 顶部工具栏 {{{
