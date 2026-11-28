@@ -1,5 +1,9 @@
 # trime.custom.yaml
 patch:
+  __patch:
+    # 引入覆盖补丁, 不适用时删掉对应文件即可还原.
+    - /+:
+        __include: z.trime.exp.yaml:/patch?
 
   # 可选文件覆盖主题 {{{
   fallback_colors/+:
@@ -15,9 +19,6 @@ patch:
     __patch:
       - trime-color-scheme.yaml:/preset_color_schemes?
   # }}}
-
-  # TODO: 当前设置无效.
-  preedit/alpha: 1  # 默认 0.8, 默认主题在某些背景下不好辨认.
 
   # 按键换成简体中文 {{{
   preset_keys/Home/label: 行首
