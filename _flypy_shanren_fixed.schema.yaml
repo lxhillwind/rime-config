@@ -1,0 +1,17 @@
+# 这个方案是 flypy_shanren 的依赖, 用于编译固定单字词典.
+
+schema:
+  schema_id: _flypy_shanren_fixed
+  name: 鹤拼山形固定单字
+  version: "0.1"
+
+engine:
+  translators:
+    - table_translator
+
+translator:
+  dictionary: _flypy_shanren_fixed
+  enable_user_dict: false
+  initial_quality: 100
+  enable_completion: false
+  enable_sentence: false

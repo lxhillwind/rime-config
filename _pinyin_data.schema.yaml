@@ -1,7 +1,7 @@
 schema:
   name: "单字声调"
   description: |
-    这个方案是用来作为 flypy_simp 方案的依赖, 并生成固态词典的.
+    为鹤拼山形的山人码反查提供拼音和声调.
   schema_id: _pinyin_data
   version: '2024-12-13'
 

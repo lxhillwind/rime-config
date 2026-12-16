@@ -1,0 +1,13 @@
+# 这个方案是 flypy_shanren 的依赖, 用于编译 ## 反查词典.
+
+schema:
+  schema_id: _flypy_shanren_lookup
+  name: 鹤拼山形反查
+  version: "0.1"
+
+engine:
+  translators:
+    - table_translator
+
+translator:
+  dictionary: _flypy_shanren_lookup

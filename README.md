@@ -11,10 +11,11 @@
     - 在输入编码为 5 / 7 / 9 时生效, 对应二字词 / 三字词 / 四字词 (更长的输入就没有必要了);
     - 为了实现的简单, 辅助码仅支持 1 位;
     - 辅助码支持词中任意字;
+    - 有同名 TSV 时, 优先使用 TSV 中的筛词键.
 
 ![直接辅助码](pic/辅助码.png)
 
-- 由于版权因素, 本仓库并不提供 "自定义短语" 文件 (即下方说明的 "lua/flypy.ini").
+- 由于版权因素, 本仓库并不提供 "自定义短语" 文件 (即下方说明的 "lua/flypy-shanren.ini").
 
 ### [lua/top_translator.lua](lua/top_translator.lua)
 - 复制自 <https://ksqsf.moe/posts/2023-06-01-rime-double-pinyin/>; 用于处理混用 table_translator 和 script_translator 时的造词问题.
@@ -22,7 +23,7 @@
 ### [default.custom.yaml](default.custom.yaml)
 - 个人配置入口.
 
-### [flypy_simp.schema.yaml](flypy_simp.schema.yaml)
+### [flypy_shanren.schema.yaml](flypy_shanren.schema.yaml)
 - 辅助码作为音节的一部分, 参与组词; 使用白霜词库 (rime-frost).
 - Tab 键引导使用形码组词.
 - 其中包含了上述 lua 插件的使用说明;
@@ -30,41 +31,34 @@
 引用如下:
 
 ```yaml
-  engine/filters:
-    ## - simplifier # 简体词库, 不需要这个.
-    - lua_filter@*aux_code
-    - uniquifier
+  engine/filters/@before 0: lua_filter@*aux_code
+  '*aux_code/tags': [abc]  # 只处理普通拼写, 保留反查的候选注释.
 
   ## lua_filter: aux_code 的配置
-  #aux_code/file: flypy.ini  # 这个文件太大了, 可能在 Windows 上读取比较慢.
-  aux_code/file: aux-chars-8105.ini
-  aux_code/phrase: false  # 取消注释来禁用自定义短语加入候选
+  aux_code/file: flypy-shanren.ini  # 全字集的 INI 较大, 在 Windows 上加载可能较慢.
+  aux_code/phrase: false  # 禁用 Lua 插入自定义短语
   #aux_code/filter: false  # 取消注释来禁用辅助码筛词
 ```
 
-### [flypy_simp.dict.yaml](flypy_simp.dict.yaml)
-
-简体字库 / 词库; 作为入口, 本身文件不大.
-
-### [_he_single.schema.yaml](_he_single.schema.yaml)
+### [_flypy_shanren_fixed.schema.yaml](_flypy_shanren_fixed.schema.yaml)
 
 将单字以固态词典的方式提供, 确保候选顺序.
 
-### [cn_dicts/convert-to-xhup.py](cn_dicts/convert-to-xhup.py)
+### [gen-flypy-shanren.py](gen-flypy-shanren.py)
 
-转换双拼词库为音形码词库; 依赖 ./lua/flypy.ini.
+从本地字表、拼音数据、山人码表和简码表生成主词典、固定单字词典、双拼反查词典、声调词典和常用字版辅助码文件.
 
-### [gen-8105-ini.py](gen-8105-ini.py)
+### [quanpin_shared.dict.yaml](quanpin_shared.dict.yaml)
 
-用于从较大的 lua/flypy.ini 文件中提取出 8105 常用字的脚本.
+全拼和九宫格全拼共用的词典入口.
 
 ### [quanpin.schema.yaml](quanpin.schema.yaml)
 
 全拼.
 
-### [t9.schema.yaml](t9.schema.yaml)
+### [t9_quanpin.schema.yaml](t9_quanpin.schema.yaml)
 
-九宫格双拼.
+九宫格全拼.
 
 ### [_shanren.schema.yaml](_shanren.schema.yaml)
 
@@ -74,9 +68,9 @@
 
 用于根据山人码生成更短的编码 (填充空洞).
 
-### [_he_single_8105.schema.yaml](_he_single_8105.schema.yaml)
+### [_flypy_shanren_lookup.schema.yaml](_flypy_shanren_lookup.schema.yaml)
 
-鹤形的 8105 子集的方案文件.
+全字集的双拼反查方案文件, 用于 `##` 显示山人码.
 
 ### [_pinyin_data.schema.yaml](_pinyin_data.schema.yaml)
 
@@ -84,60 +78,46 @@
 
 ## 本仓库未包含的文件
 
-### lua/flypy.ini
+### lua/flypy-shanren.ini
 - `编码,序号=字词` 格式的 "自定义短语" (不满足这个格式的行会被忽略);
-- 当然, 你可以将其改成其他文件名; 只要在方案中引用此插件时进行对应修改即可.
+- 8105 常用字版 (保留手工维护的固定简码);
+- 在 Windows 平台上可能加载速度提升比较明显.
+- 由 `gen-flypy-shanren.py` 按 `cn_dicts/8105.dict.yaml` 的读音和权重生成三、四码, 同时生成常用字版的 `flypy-shanren.tsv`.
+- 对指定的三码, 从第 3 位起优先排 [一级字](cn_dicts/hanzi-level-1.txt), 组内沿用字频顺序.
+- 当然, 你可以将其改成其他文件名; 在方案中修改 `aux_code/file`, 并同步改名对应的 TSV 即可.
+- 同名 `.tsv` 保存筛词键和候选形码提示, 随 INI 一起加载.
 - 文件头示例:
 
 ```dosini
 a,1=啊
 a,2=按
+a,3=|
 aa,1=啊
 aa,2=阿
-aae,1=阿
+aa,3=|
 aaj,1=锕
-aak,1=嗄
-aak,2=吖
-aak,3=啊
 ```
 
-### lua/aux-chars-8105.ini
-- lua/flypy.ini 的缩减版 (仅包含位于 8105 常用字的部分);
-- 在 Windows 平台上可能加载速度提升比较明显.
-
-```dosini
-# from ./lua/flypy.ini; only keep code length 2-4 and in 8105 dict.
-#
-# :exe 'normal 2jdG' | exe 'r !python3 ./gen-8105-ini.py < ./lua/flypy.ini'
-# :+1,$v/\v^[a-z]{2,4},/d
-```
-
-### _he_single.dict.yaml
-- rime 格式的自定义短语 (用于以词库的方式实现固定编码; 可能它性能更好?);
+### _flypy_shanren_fixed.dict.yaml
+- rime 格式的固定单字词典, 由 `gen-flypy-shanren.py` 生成;
 - 相比上述 lua 实现的 "自定义短语" 的缺点: 如果字词次序有空洞, 候选位置无法保证;
 - 文件头:
 
 ```yaml
 # encoding: utf-8
-# generated from ./lua/flypy.ini;
-# 3rd column: 100 - seq
+# 由 gen-flypy-shanren.py 生成.
 ---
-name: _he_single
-version: '2024-08-10'
+name: _flypy_shanren_fixed
+version: "0.1"
 sort: by_weight
+use_preset_vocabulary: false
 ...
-
-
-# exe 'normal 4jdG' | r ./lua/delimiter.ini | exe 'r ./lua/flypy.ini'
-# :+3,$v/\v^[a-z]/d
-# :+2,$s/,/=/
-# :+1,$!awk -F= '{ OFS="\t"; print($3, $1, 100 - $2) }'
 ```
 
-### lua/delimiter.ini
+### lua/flypy-short.ini
 - 一简码和二简码的分隔符;
 - 用来区分固定字和 script_translator 的单字;
-- 例如, a => `啊 按 |`, aa => `啊 阿 |`; lua/delimiter.ini 就是包含 `|` 的:
+- 例如, a => `啊 按 |`, aa => `啊 阿 |`; `lua/flypy-short.ini` 一起保存固定候选和 `|`, 可以手工调整:
 
 ```dosini
 # 其他行省略
@@ -145,33 +125,36 @@ a,3=|
 aa,3=|
 ```
 
+### flypy_shanren.dict.yaml
 
-### cn_dicts/8105_xhup.dict.yaml
+简体字库 / 词库; 作为入口, 本身文件不大.
 
-- 在 [flypy_simp.dict.yaml](flypy_simp.dict.yaml) 中引用;
-- 其中包含音形码编码 (以支持输入音形码来造词);
+- 由 `gen-flypy-shanren.py` 生成, 引用 `cn_dicts/base.dict.yaml`;
+- 其中包含音形码编码 (以支持输入音形码来造词), 例如 `aa_ot`;
 - 这个文件的文件头如下:
 
-**注意在使用如下 ./cn_dicts/convert-to-xhup.py 进行转换前, 需要使用
-[flypy_simp.dict.yaml](flypy_simp.dict.yaml) 中记载的命令将全拼转换为 (小鹤) 双拼.**
+**注意从全拼版更新本地 `cn_dicts/8105.dict.yaml` 时, 需要先转换为小鹤双拼. 转换命令可参考 `quanpin_shared.dict.yaml` 的文件头.**
 
 ```yaml
-# Rime dictionary
 # encoding: utf-8
-#
+# 由 gen-flypy-shanren.py 生成.
 ---
-name: 8105_xhup
-version: "2024-08-15"
+name: flypy_shanren
+version: "0.1"
 sort: by_weight
+use_preset_vocabulary: false
+import_tables:
+  - cn_dicts/base
 ...
-
-# how to update:
-# :exe 'normal jdG' | r !python3 ./convert-to-xhup.py < 8105.dict.yaml
 ```
+
+### _flypy_shanren_lookup.dict.yaml
+
+`##` 使用的单字反查词典. 生成时使用固定简码和 8105 字表, 再从 `cn_dicts/pinyin.txt` 和山人码表补充其他字的二、三、四码.
 
 ### _shanren.dict.yaml
 
-- 在 [flypy_simp.dict.yaml](flypy_simp.dict.yaml) 中引用;
+- 在 [flypy_shanren.schema.yaml](flypy_shanren.schema.yaml) 中用作反查;
 - 这个文件的文件头如下:
 
 ```yaml
@@ -197,13 +180,9 @@ import_tables:
 
 山人码LTS 的码表
 
-### _he_single_8105.dict.yaml
-
-鹤形的 8105 子集
-
 ### _pinyin_data.dict.yaml
 
-声调数据; 根据 <https://github.com/mozillazg/pinyin-data> 的 pinyin.txt 整理为 rime dict 格式, 用作反查显示声调.
+声调数据; 根据本地 `cn_dicts/pinyin.txt` 整理为 rime dict 格式, 用作反查显示声调. 数据来自 [pinyin-data](https://github.com/mozillazg/pinyin-data), 由 `gen-flypy-shanren.py` 生成词典.
 
 ## 致谢
 

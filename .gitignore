@@ -7,12 +7,11 @@
 /cn_dicts/*.yaml
 /cn_dicts_cell/
 # 这几个文件是基本字库 / 词库, 因此要保留在本地.
-!cn_dicts/*_xhup.dict.yaml
 !cn_dicts/base.dict.yaml
 !cn_dicts/flypy_ext.dict.yaml
 # 方案不需要, 但是生成程序需要.
 !cn_dicts/8105.dict.yaml
 
 # 避免打包本地配置.
-/flypy_simp.custom.yaml
-/flypy_simp.*.dict.yaml
+/flypy_shanren.custom.yaml
+/flypy_shanren.*.dict.yaml

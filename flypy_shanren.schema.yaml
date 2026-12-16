@@ -1,13 +1,13 @@
 schema:
-  schema_id: flypy_simp
-  name: 鹤形
+  schema_id: flypy_shanren
+  name: 鹤拼山形
   version: "0.1"
   author:
     - double pinyin layout by 鶴
     - Rime schema by 佛振 <chen.sst@gmail.com>
     - 音形方案整合 by lxhillwind
   description: |
-    鹤形+双拼。
+    小鹤双拼, 山人码辅助输入.
   dependencies: []
 
 switches:
@@ -67,22 +67,24 @@ config_keybinding:
 
 config_flypy:
   schema/dependencies/+:
-    - _he_single_8105
+    - _flypy_shanren_fixed
 
   fixed:
     # used in top_translator
-    __include: _he_single_8105.schema.yaml:/translator
+    __include: _flypy_shanren_fixed.schema.yaml:/translator
 
-  # 使用单字的音形码 + 别人维护的简体词库 (包含注音);
-  # *缺点*: 无法使用下方的 "朴素的直接辅助码"; 除非是自造词 (会包含完整音形码).
-  # 相比使用简化字八股文作为词库的优势: 多音字词语不再有问题.
+  # 使用单字的音形码和带注音的简体词库, 保留多音字词语的读音.
+  # 基础词库中的词只有双拼编码, 追加一键形码时由 Lua 筛词.
+  # 自造词可以记录完整音形码, 之后可用该编码直接输入.
   translator:
-    dictionary: flypy_simp
-    #prism: flypy_simp  # 多个方案引用同一个词典时才需要.
+    dictionary: flypy_shanren
+    #prism: flypy_shanren  # 多个方案共用词典时可指定各自的棱镜.
 
   speller/alphabet: zyxwvutsrqponmlkjihgfedcba_
   speller/algebra:
-    - xform/^olo$/lo_k/  # 处理 cn_dicts/fix_lo.dict.yaml 对应读音; 它是为全拼准备的.
+    # Tab 插入的 _ 和一位形码也要能在词中间结束音节.
+    - derive/^([a-z]{2}_[a-z])[a-z]$/$1/
+    - derive/^([a-z]{2}_)[a-z]+$/$1/
     - derive/^(..).*$/$1/  # 将包含辅助码的音节降级为双拼.
     - abbrev/^(.).*$/$1/  # 超级简拼
 
@@ -112,17 +114,17 @@ config_lua_filter:
     - script_translator
 
   engine/filters/@before 0: lua_filter@*aux_code
+  '*aux_code/tags': [abc]  # 只处理普通拼写, 不处理反查 (反查的分段 tag 定义成了其他的).
 
   ## lua_filter: aux_code 的配置
-  #aux_code/file: flypy.ini  # 这个文件太大了, 可能在 Windows 上读取比较慢.
-  aux_code/file: aux-chars-8105.ini
+  aux_code/file: flypy-shanren.ini  # 全字集的 INI 较大, 在 Windows 上加载可能较慢.
   aux_code/phrase: false  # 取消注释来禁用自定义短语加入候选
   #aux_code/filter: false  # 取消注释来禁用辅助码筛词
 
 config_shanren_lookup:
   schema/dependencies/+:
     - _shanren
-    - _he_single
+    - _flypy_shanren_lookup
     - _pinyin_data
 
   engine/segmentors:
@@ -142,8 +144,8 @@ config_shanren_lookup:
     - reverse_lookup_filter@shanren_reverse_lookup
     - reverse_lookup_filter@flypy_shanren_reverse_lookup
 
-  recognizer/patterns/shanren_lookup: "^#[a-z]*'?$"
-  recognizer/patterns/flypy_shanren_lookup: "^##[a-z]*'?$"
+  recognizer/patterns/shanren_lookup: "^~[a-z]*'?$"
+  recognizer/patterns/flypy_shanren_lookup: "^~~[a-z]*'?$"
 
   shanren_reverse_lookup:
     tags: [ shanren_lookup ]
@@ -159,19 +161,19 @@ config_shanren_lookup:
     enable_completion: true  # 反查码进行补全提示
     enable_sentence: false  # 禁止造词
     enable_user_dict: false
-    prefix: "#"
+    prefix: "~"
     suffix: "'"
     tips: "〔山人>拼音〕"
 
   flypy_shanren_lookup:
     tag: flypy_shanren_lookup
-    dictionary: _he_single
+    dictionary: _flypy_shanren_lookup
     enable_completion: true  # 反查码进行补全提示
     enable_sentence: false  # 禁止造词
     enable_user_dict: false
-    prefix: "##"
+    prefix: "~~"
     suffix: "'"
-    tips: "〔鹤形>山人〕"
+    tips: "〔鹤拼山形>山人〕"
 
 __patch:
   - config_base
@@ -182,9 +184,9 @@ __patch:
   # (丢失筛字功能; 组词时最后一个字如果没用 <Tab> 引导, 就无法记住词语).
 
   - config_shanren_lookup
-  - flypy_simp.custom.yaml:/patch?
+  - flypy_shanren.custom.yaml:/patch?
 
-# 覆盖示例 (在 flypy_simp.custom.yaml 中):
+# 覆盖示例 (在 flypy_shanren.custom.yaml 中):
 # patch:
-#   translator/dictionary: flypy_simp.extend  # 使用其他的词典文件;
+#   translator/dictionary: flypy_shanren.extend  # 使用其他的词典文件;
 #   # 有共同前缀, 会沿用原本的 userdb.

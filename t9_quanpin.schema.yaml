@@ -3,7 +3,7 @@ schema:
   name: 九宫格全拼
   version: "0.1"
   description: |
-    标准九宫格全拼, 共用 flypy_simp 词库.
+    标准九宫格全拼, 与全拼共用词库.
   dependencies: []
 
 switches:
@@ -15,7 +15,8 @@ switches:
 
 config_patch:
   translator:
-    dictionary: flypy_simp
+    dictionary: quanpin_shared
+    user_dict: flypy
     prism: t9_quanpin
 
   speller/alphabet: '23456789'
@@ -86,7 +87,7 @@ config_patch:
     - {when: has_menu, accept: Control+1, send: Shift+Delete}
 
 __patch:
-  - flypy_simp.schema.yaml:/config_base
-  - flypy_simp.schema.yaml:/config_keybinding
+  - flypy_shanren.schema.yaml:/config_base
+  - flypy_shanren.schema.yaml:/config_keybinding
   - config_patch
   - t9_quanpin.custom.yaml:/patch?

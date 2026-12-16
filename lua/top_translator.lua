@@ -18,6 +18,7 @@ function top.func(input, seg, env)
     local inputCode = context.input
     if (inputCode == input) then
         local res = fixed:query(input, seg)
+        if not res then return end
         for cand in res:iter() do
             yield(cand)
         end

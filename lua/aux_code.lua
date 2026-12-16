@@ -18,7 +18,7 @@ function AuxFilter.init(env)
     if opt.filter == nil then opt.filter = true end
 
     AuxFilter.opt = opt
-    AuxFilter.aux_code, AuxFilter.code_map = AuxFilter.readAuxTxt(opt.file)
+    AuxFilter.aux_code, AuxFilter.code_map, AuxFilter.hints = AuxFilter.readAuxTxt(opt.file)
 end
 
 ----------------
@@ -67,7 +67,57 @@ function AuxFilter.readAuxTxt(txtpath)
     --     log.info(key, table.concat(value, ','))
     -- end
 
-    return auxCodes, codeMap
+    local hints = {}
+    local stem = fileAbsolutePath:match("^(.*)%.ini$")
+    local data = stem and io.open(stem .. ".tsv", "r")
+    if data then
+        for line in data:lines() do
+            local char, keys, hint = line:match("^([^\t]+)\t([a-z]+)\t([a-z/]+)\r?$")
+            if char and utf8.len(char) == 1 then
+                if AuxFilter.opt.filter then auxCodes[char] = keys end
+                hints[char] = hint
+            end
+        end
+        data:close()
+    end
+
+    return auxCodes, codeMap, hints
+end
+
+local function remainingHint(cand, inputCode, hint, fixed_codes, caret)
+    local code = inputCode:sub(cand.start + 1, cand._end)
+    if caret and caret > cand._end then
+        local active = inputCode:sub(cand.start + 1, caret)
+        if active:match("^[a-z][a-z]_[a-z]?[a-z]?$") then
+            code = active
+        end
+    end
+    local sound, typed = code:match("^([a-z][a-z])_?([a-z]*)'?$")
+    if not sound then return "" end
+    local codes, seen = {}, {}
+    for shape in hint:gmatch("[a-z]+") do
+        if #shape > #typed and shape:sub(1, #typed) == typed then
+            local usable = shape
+            if fixed_codes and #shape == 2 then
+                usable = shape:sub(1, 1)
+                local matches = fixed_codes[sound .. shape]
+                if matches then
+                    for _, char in pairs(matches) do
+                        if char == cand.text then
+                            usable = shape
+                            break
+                        end
+                    end
+                end
+            end
+            local remaining = usable:sub(#typed + 1)
+            if remaining ~= "" and not seen[remaining] then
+                seen[remaining] = true
+                table.insert(codes, remaining)
+            end
+        end
+    end
+    return table.concat(codes, "/")
 end
 
 ------------------
@@ -77,23 +127,38 @@ function AuxFilter.func(input, env)
     local context = env.engine.context
     local inputCode = context.input
 
-    -- 反查时, 不处理, 直接返回.
-    -- NOTE 方案文件中的反查配置需要与此处的判断逻辑保持同步.
-    if inputCode:find('#', 1, true) then
-        for cand in input:iter() do
-            yield(cand)
+    local composing_with_shape = inputCode:find('_', 1, true)
+    local fixed_codes = not composing_with_shape and AuxFilter.code_map or nil
+    local caret = composing_with_shape and context.caret_pos or nil
+    local emit = yield
+    local function yield(cand)
+        local hint = AuxFilter.hints[cand.text]
+        if hint then
+            hint = remainingHint(cand, inputCode, hint, fixed_codes, caret)
         end
-
-        return
+        if hint and hint ~= "" then
+            local comment = cand.comment
+            if comment and comment ~= "" then hint = comment .. " " .. hint end
+            cand = ShadowCandidate(cand, cand.type, cand.text, hint)
+        end
+        emit(cand)
     end
 
     -- 进入造词模式时, 让候选字总是按照指定排序.
-    if inputCode:find('_', 1, true) then
+    if composing_with_shape then
         local insertBefore = {}
         local insertAfter = {}
         local preedit = nil
         local insertOrder = {}
         local stopProcessing = false
+        local function yieldOrdered()
+            -- 四码从第 2 位编号, 排序后再输出才能保留跳号的候选.
+            table.sort(insertBefore, function(a, b)
+                return insertOrder[a.text] < insertOrder[b.text]
+            end)
+            for _, candidate in ipairs(insertBefore) do yield(candidate) end
+            for _, candidate in ipairs(insertAfter) do yield(candidate) end
+        end
         for cand in input:iter() do
             if stopProcessing then
                 yield(cand)
@@ -103,41 +168,27 @@ function AuxFilter.func(input, env)
                     preedit = preedit:gsub('_', '')
                     local Map = AuxFilter.code_map[preedit]
                     if Map then
-                        for k, v in ipairs(Map) do
+                        for k, v in pairs(Map) do
                             insertOrder[v] = k
                         end
                     end
                 end
                 if utf8.len(cand.text) == 1 then
                     if insertOrder[cand.text] then
-                        insertBefore[insertOrder[cand.text]] = cand
+                        table.insert(insertBefore, cand)
                     else
                         table.insert(insertAfter, cand)
                     end
                 else
-                    for _, i in ipairs(insertBefore) do
-                        yield(i)
-                    end
+                    yieldOrdered()
                     insertBefore = {}
-                    for _, i in ipairs(insertAfter) do
-                        yield(i)
-                    end
                     insertAfter = {}
                     yield(cand)
                     stopProcessing = true
                 end
             end
         end
-        if #insertBefore > 0 or #insertAfter > 0 then
-            for _, i in ipairs(insertBefore) do
-                yield(i)
-            end
-            insertBefore = {}
-            for _, i in ipairs(insertAfter) do
-                yield(i)
-            end
-            insertAfter = {}
-        end
+        yieldOrdered()
 
         return
     end
@@ -222,14 +273,7 @@ function AuxFilter.func(input, env)
                     table.insert(candSingle, cand)
                 else
                     check = false
-                    local reOrder = false
-                    if (
-                        cand.start == 0 and cand._end == #inputCode and utf8.len(cand.text) == 2
-                        -- 仅当选中过该词语后, 才将其挪到首选.
-                        and cand.type == 'user_phrase'
-                    ) then
-                        reOrder = true
-                    end
+                    local reOrder = cand.start == 0 and cand._end == #inputCode and utf8.len(cand.text) == 2
                     if reOrder then yield(cand) end
                     for _, i in ipairs(candSingle) do
                         yield(i)
@@ -273,7 +317,7 @@ function AuxFilter.func(input, env)
                     if not found then
                         local char = utf8.char(codePoint)
                         local charAuxCodes = AuxFilter.aux_code[char] -- 每個字的輔助碼組
-                        if charAuxCodes:find(lastChar, 1, true) then -- 輔助碼存在
+                        if charAuxCodes and charAuxCodes:find(lastChar, 1, true) then -- 輔助碼存在
                             found = true
                             -- log.error(inputCode .. ' => ' .. cand.text)
                             yield(Candidate(cand.type, cand.start, cand._end + 1, cand.text, ''))

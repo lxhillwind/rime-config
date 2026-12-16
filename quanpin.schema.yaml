@@ -22,7 +22,9 @@ switches:
 
 config_patch:
   translator:
-    dictionary: flypy_simp
+    dictionary: quanpin_shared
+    # 全拼和九宫格全拼共用这个用户词库, 包括已学习的候选.
+    user_dict: flypy
     prism: quanpin
 
   speller/alphabet: zyxwvutsrqponmlkjihgfedcba
@@ -84,7 +86,7 @@ config_patch:
     - script_translator
 
 __patch:
-  - flypy_simp.schema.yaml:/config_base
-  - flypy_simp.schema.yaml:/config_keybinding
+  - flypy_shanren.schema.yaml:/config_base
+  - flypy_shanren.schema.yaml:/config_keybinding
   - config_patch
   - quanpin.custom.yaml:/patch?

@@ -1,7 +1,7 @@
 schema:
   name: "山人码"
   description: |
-    这个方案是用来作为 flypy_simp 方案的依赖, 并生成固态词典的.
+    为鹤拼山形提供山人码反查词典.
   schema_id: _shanren
   version: '2024-12-10'
 
