@@ -1,4 +1,4 @@
-# 这个方案是 flypy_shanren 的依赖, 用于编译 ## 反查词典.
+# 这个方案是 flypy_shanren 的依赖, 用于编译反查词典.
 
 schema:
   schema_id: _flypy_shanren_lookup

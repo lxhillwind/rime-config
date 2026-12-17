@@ -15,3 +15,9 @@
 # 避免打包本地配置.
 /flypy_shanren.custom.yaml
 /flypy_shanren.*.dict.yaml
+
+/third_party/
+!third_party/ShanRenMaLTS/src/data/单字表.csv
+!third_party/ShanRenMaLTS/src/data/字根码表.csv
+!third_party/common-standard-chinese-characters-table/level-1.txt
+!third_party/pinyin-data/pinyin.txt

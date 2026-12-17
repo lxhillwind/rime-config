@@ -48,6 +48,23 @@
 
 从本地字表、拼音数据、山人码表和简码表生成主词典、固定单字词典、双拼反查词典、声调词典和常用字版辅助码文件.
 
+生成前, 在 Rime 目录下准备第三方数据. 可以克隆上游仓库, 也可以只下载下表所列文件, 放到对应位置.
+
+```sh
+git clone https://github.com/mozillazg/pinyin-data.git third_party/pinyin-data
+git clone https://github.com/shengdoushi/common-standard-chinese-characters-table.git third_party/common-standard-chinese-characters-table
+git clone https://github.com/siuze/ShanRenMaLTS.git third_party/ShanRenMaLTS
+```
+
+| 来源 | 本地路径 |
+| --- | --- |
+| [pinyin-data](https://github.com/mozillazg/pinyin-data) | `third_party/pinyin-data/pinyin.txt` |
+| [通用规范汉字表](https://github.com/shengdoushi/common-standard-chinese-characters-table) | `third_party/common-standard-chinese-characters-table/level-1.txt` |
+| [山人码 LTS 字根表](https://github.com/siuze/ShanRenMaLTS/blob/master/src/data/字根码表.csv) | `third_party/ShanRenMaLTS/src/data/字根码表.csv` |
+| [山人码 LTS 单字拆分表](https://github.com/siuze/ShanRenMaLTS/blob/master/src/data/单字表.csv) | `third_party/ShanRenMaLTS/src/data/单字表.csv` |
+
+第三键取整字的山人码首键, 第四键按山人单字拆分表的最后一个字根查字根码表. 字本身就是字根或找不到可用的末根时, 沿用整字山人码的前两键.
+
 ### [quanpin_shared.dict.yaml](quanpin_shared.dict.yaml)
 
 全拼和九宫格全拼共用的词典入口.
@@ -70,7 +87,7 @@
 
 ### [_flypy_shanren_lookup.schema.yaml](_flypy_shanren_lookup.schema.yaml)
 
-全字集的双拼反查方案文件, 用于 `##` 显示山人码.
+全字集的双拼反查方案文件, 用于显示原始的山人码.
 
 ### [_pinyin_data.schema.yaml](_pinyin_data.schema.yaml)
 
@@ -80,13 +97,11 @@
 
 ### lua/flypy-shanren.ini
 - `编码,序号=字词` 格式的 "自定义短语" (不满足这个格式的行会被忽略);
-- 8105 常用字版 (保留手工维护的固定简码);
-- 在 Windows 平台上可能加载速度提升比较明显.
-- 由 `gen-flypy-shanren.py` 按 `cn_dicts/8105.dict.yaml` 的读音和权重生成三、四码, 同时生成常用字版的 `flypy-shanren.tsv`.
-- 对指定的三码, 从第 3 位起优先排 [一级字](cn_dicts/hanzi-level-1.txt), 组内沿用字频顺序.
 - 当然, 你可以将其改成其他文件名; 在方案中修改 `aux_code/file`, 并同步改名对应的 TSV 即可.
 - 同名 `.tsv` 保存筛词键和候选形码提示, 随 INI 一起加载.
 - 文件头示例:
+
+ini:
 
 ```dosini
 a,1=啊
@@ -96,6 +111,21 @@ aa,1=啊
 aa,2=阿
 aa,3=|
 aaj,1=锕
+```
+
+tsv:
+
+```tsv
+字	筛词键	候选提示
+〇	o	ol
+㑇	r	rx
+㑊	r	rw
+㕮	o	ox
+㖏	o	ot
+㘎	o	ox
+㙍	t	tx
+㙘	t	tn
+㙦	r	rt
 ```
 
 ### _flypy_shanren_fixed.dict.yaml
@@ -127,13 +157,13 @@ aa,3=|
 
 ### flypy_shanren.dict.yaml
 
-简体字库 / 词库; 作为入口, 本身文件不大.
+简体字库 / 词库.
 
-- 由 `gen-flypy-shanren.py` 生成, 引用 `cn_dicts/base.dict.yaml`;
+- 由 `gen-flypy-shanren.py` 生成, 引用 `cn_dicts/base.dict.yaml` 作为扩充词库 (注意词库中的编码也需先转换成小鹤双拼; 见下方紧邻的说明);
 - 其中包含音形码编码 (以支持输入音形码来造词), 例如 `aa_ot`;
 - 这个文件的文件头如下:
 
-**注意从全拼版更新本地 `cn_dicts/8105.dict.yaml` 时, 需要先转换为小鹤双拼. 转换命令可参考 `quanpin_shared.dict.yaml` 的文件头.**
+**注意从全拼版更新本地 `cn_dicts/` 中的词典文件时, 需要先转换为小鹤双拼. 转换命令可参考 `quanpin_shared.dict.yaml` 的文件头.**
 
 ```yaml
 # encoding: utf-8
@@ -150,7 +180,7 @@ import_tables:
 
 ### _flypy_shanren_lookup.dict.yaml
 
-`##` 使用的单字反查词典. 生成时使用固定简码和 8105 字表, 再从 `cn_dicts/pinyin.txt` 和山人码表补充其他字的二、三、四码.
+单字反查词典. 生成时使用固定简码和 8105 字表, 再从 `third_party/pinyin-data/pinyin.txt` 和山人码表补充其他字的二、三、四码.
 
 ### _shanren.dict.yaml
 
@@ -178,11 +208,11 @@ import_tables:
 
 ### ShanRenMaLTS.words.dict.yaml
 
-山人码LTS 的码表
+山人码LTS 的码表. `_shanren.dict.yaml` 直接导入这份词典, 需放在 Rime 目录根部随方案分发.
 
 ### _pinyin_data.dict.yaml
 
-声调数据; 根据本地 `cn_dicts/pinyin.txt` 整理为 rime dict 格式, 用作反查显示声调. 数据来自 [pinyin-data](https://github.com/mozillazg/pinyin-data), 由 `gen-flypy-shanren.py` 生成词典.
+声调数据; 根据本地 `third_party/pinyin-data/pinyin.txt` 整理为 rime dict 格式, 用作反查显示声调. 数据来自 [pinyin-data](https://github.com/mozillazg/pinyin-data), 由 `gen-flypy-shanren.py` 生成词典.
 
 ## 致谢
 

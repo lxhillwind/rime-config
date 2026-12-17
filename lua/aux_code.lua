@@ -264,7 +264,9 @@ function AuxFilter.func(input, env)
     end
 
     -- 调整长度为4的候选次序; 词组优先. (仅当未使用 "自定义短语" 时)
-    if not AuxFilter.opt.phrase and #inputCode == 4 then
+    -- INI 从第 1 位排单字时, 该编码无需给词组让位.
+    local singleOrder = AuxFilter.code_map[inputCode]
+    if not AuxFilter.opt.phrase and #inputCode == 4 and not (singleOrder and singleOrder[1]) then
         local candSingle = {}
         local check = true
         for cand in input:iter() do
