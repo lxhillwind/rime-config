@@ -87,7 +87,7 @@ config_patch:
     - {when: has_menu, accept: Control+1, send: Shift+Delete}
 
 __patch:
-  - flypy_shanren.schema.yaml:/config_base
-  - flypy_shanren.schema.yaml:/config_keybinding
+  - flypy.schema.yaml:/config_base
+  - flypy.schema.yaml:/config_keybinding
   - config_patch
   - t9_quanpin.custom.yaml:/patch?

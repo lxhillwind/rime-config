@@ -329,7 +329,7 @@ def main(full_ini=None):
     level1_chars = {char for (char,) in records(LEVEL1_DATA_PATH, r"([^#\s])")}
     fixed = build_fixed(candidates, level1_chars)
 
-    name = "_flypy_shanren_fixed"
+    name = "_flypy_fixed"
     with generated_output(f"{name}.dict.yaml") as output:
         output.write(dictionary_header(name))
         for code, chars in sorted(fixed.items()):
@@ -337,7 +337,7 @@ def main(full_ini=None):
                 output.write(f"{char}\t{code}\t{len(chars) - rank + 1}\n")
 
     write_pinyin_dictionary(pinyin_data)
-    write_weighted_dictionary("flypy_shanren", script, ("cn_dicts/base",))
+    write_weighted_dictionary("flypy", script, ("cn_dicts/base",))
 
     extra = extra_candidates(all_shapes, allowed_chars, shanren_weights, pinyin_data)
     for code, entries in extra.items():
@@ -345,7 +345,7 @@ def main(full_ini=None):
         # 山人原始权重与 8105 字频的量级不同, 同码时保留普通反查候选在前.
         weight_offset = max(entries.values()) + 1
         lookup[code] = entries | {char: weight + weight_offset for char, weight in existing.items()}
-    write_weighted_dictionary("_flypy_shanren_lookup", lookup)
+    write_weighted_dictionary("_flypy_full", lookup)
 
     write_auxiliary_ini("lua/flypy-shanren.ini", fixed, syllables)
     write_auxiliary_hints(shapes)

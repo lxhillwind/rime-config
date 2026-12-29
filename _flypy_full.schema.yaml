@@ -1,0 +1,15 @@
+# 这个方案是 flypy 的依赖, 用于编译反查词典.
+
+schema:
+  schema_id: _flypy_full
+  name: 鹤拼山形全字集
+  description: |
+    提供全字集的 flypy 词典; 主要用作鹤拼到山形的反查输入编码
+  version: "0.1"
+
+engine:
+  translators:
+    - table_translator
+
+translator:
+  dictionary: _flypy_full

@@ -1,6 +1,6 @@
 patch:
   schema_list:
-    - schema: flypy_shanren
+    - schema: flypy
     - schema: quanpin
     - schema: t9_quanpin
 

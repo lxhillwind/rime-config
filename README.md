@@ -23,7 +23,7 @@
 ### [default.custom.yaml](default.custom.yaml)
 - 个人配置入口.
 
-### [flypy_shanren.schema.yaml](flypy_shanren.schema.yaml)
+### [flypy.schema.yaml](flypy.schema.yaml)
 - 辅助码作为音节的一部分, 参与组词; 使用白霜词库 (rime-frost).
 - Tab 键引导使用形码组词.
 - 其中包含了上述 lua 插件的使用说明;
@@ -40,7 +40,7 @@
   #aux_code/filter: false  # 取消注释来禁用辅助码筛词
 ```
 
-### [_flypy_shanren_fixed.schema.yaml](_flypy_shanren_fixed.schema.yaml)
+### [_flypy_fixed.schema.yaml](_flypy_fixed.schema.yaml)
 
 将单字以固态词典的方式提供, 确保候选顺序.
 
@@ -85,7 +85,7 @@ git clone https://github.com/siuze/ShanRenMaLTS.git third_party/ShanRenMaLTS
 
 用于根据山人码生成更短的编码 (填充空洞).
 
-### [_flypy_shanren_lookup.schema.yaml](_flypy_shanren_lookup.schema.yaml)
+### [_flypy_full.schema.yaml](_flypy_full.schema.yaml)
 
 全字集的双拼反查方案文件, 用于显示原始的山人码.
 
@@ -128,7 +128,7 @@ tsv:
 㙦	r	rt
 ```
 
-### _flypy_shanren_fixed.dict.yaml
+### _flypy_fixed.dict.yaml
 - rime 格式的固定单字词典, 由 `gen-flypy-shanren.py` 生成;
 - 相比上述 lua 实现的 "自定义短语" 的缺点: 如果字词次序有空洞, 候选位置无法保证;
 - 文件头:
@@ -137,7 +137,7 @@ tsv:
 # encoding: utf-8
 # 由 gen-flypy-shanren.py 生成.
 ---
-name: _flypy_shanren_fixed
+name: _flypy_fixed
 version: "0.1"
 sort: by_weight
 use_preset_vocabulary: false
@@ -155,7 +155,7 @@ a,3=|
 aa,3=|
 ```
 
-### flypy_shanren.dict.yaml
+### flypy.dict.yaml
 
 简体字库 / 词库.
 
@@ -169,7 +169,7 @@ aa,3=|
 # encoding: utf-8
 # 由 gen-flypy-shanren.py 生成.
 ---
-name: flypy_shanren
+name: flypy
 version: "0.1"
 sort: by_weight
 use_preset_vocabulary: false
@@ -178,13 +178,13 @@ import_tables:
 ...
 ```
 
-### _flypy_shanren_lookup.dict.yaml
+### _flypy_full.dict.yaml
 
 单字反查词典. 生成时使用固定简码和 8105 字表, 再从 `third_party/pinyin-data/pinyin.txt` 和山人码表补充其他字的二、三、四码.
 
 ### _shanren.dict.yaml
 
-- 在 [flypy_shanren.schema.yaml](flypy_shanren.schema.yaml) 中用作反查;
+- 在 [flypy.schema.yaml](flypy.schema.yaml) 中用作反查;
 - 这个文件的文件头如下:
 
 ```yaml
