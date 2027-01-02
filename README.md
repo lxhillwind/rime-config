@@ -15,7 +15,7 @@
 
 ![直接辅助码](pic/辅助码.png)
 
-- 由于版权因素, 本仓库并不提供 "自定义短语" 文件 (即下方说明的 "lua/flypy-shanren.ini").
+- 由于版权因素, 本仓库并不提供词典文件.
 
 ### [lua/top_translator.lua](lua/top_translator.lua)
 - 复制自 <https://ksqsf.moe/posts/2023-06-01-rime-double-pinyin/>; 用于处理混用 table_translator 和 script_translator 时的造词问题.
@@ -96,8 +96,8 @@ git clone https://github.com/siuze/ShanRenMaLTS.git third_party/ShanRenMaLTS
 ## 本仓库未包含的文件
 
 ### lua/flypy-shanren.ini
+- 由 gen-flypy-shanren.py 生成.
 - `编码,序号=字词` 格式的 "自定义短语" (不满足这个格式的行会被忽略);
-- 当然, 你可以将其改成其他文件名; 在方案中修改 `aux_code/file`, 并同步改名对应的 TSV 即可.
 - 同名 `.tsv` 保存筛词键和候选形码提示, 随 INI 一起加载.
 - 文件头示例:
 
@@ -129,6 +129,7 @@ tsv:
 ```
 
 ### _flypy_fixed.dict.yaml
+- 由 gen-flypy-shanren.py 生成.
 - rime 格式的固定单字词典, 由 `gen-flypy-shanren.py` 生成;
 - 相比上述 lua 实现的 "自定义短语" 的缺点: 如果字词次序有空洞, 候选位置无法保证;
 - 文件头:
@@ -145,21 +146,24 @@ use_preset_vocabulary: false
 ```
 
 ### lua/flypy-short.ini
-- 一简码和二简码的分隔符;
-- 用来区分固定字和 script_translator 的单字;
-- 例如, a => `啊 按 |`, aa => `啊 阿 |`; `lua/flypy-short.ini` 一起保存固定候选和 `|`, 可以手工调整:
+- 人工维护, 包括一简码和二简码, 和其对应分隔符;
+- 一简、二简取自小鹤音形 2024 年 1 月的「搜狗拼音win版自定义短语.ini」, 有少量人工调整.
+- 分隔符用来区分固定字和 script_translator 的单字;
+- 例如, a => `啊 按 |`, aa => `啊 阿 |`:
 
 ```dosini
 # 其他行省略
+a,1=啊
+a,2=按
 a,3=|
-aa,3=|
 ```
 
 ### flypy.dict.yaml
+- 由 gen-flypy-shanren.py 生成.
 
 简体字库 / 词库.
 
-- 由 `gen-flypy-shanren.py` 生成, 引用 `cn_dicts/base.dict.yaml` 作为扩充词库 (注意词库中的编码也需先转换成小鹤双拼; 见下方紧邻的说明);
+- 引用 `cn_dicts/base.dict.yaml` 作为扩充词库 (注意词库中的编码也需先转换成小鹤双拼; 见下方紧邻的说明);
 - 其中包含音形码编码 (以支持输入音形码来造词), 例如 `aa_ot`;
 - 这个文件的文件头如下:
 
@@ -179,12 +183,13 @@ import_tables:
 ```
 
 ### _flypy_full.dict.yaml
+- 由 gen-flypy-shanren.py 生成.
 
-单字反查词典. 生成时使用固定简码和 8105 字表, 再从 `third_party/pinyin-data/pinyin.txt` 和山人码表补充其他字的二、三、四码.
+用作鹤拼反查输入. 生成时使用固定简码和 8105 字表, 再从 `third_party/pinyin-data/pinyin.txt` 和山人码表补充其他字的二、三、四码.
 
 ### _shanren.dict.yaml
 
-- 在 [flypy.schema.yaml](flypy.schema.yaml) 中用作反查;
+- 用作山人码反查输入, 和鹤拼反查时显示山人码编码;
 - 这个文件的文件头如下:
 
 ```yaml
@@ -211,8 +216,9 @@ import_tables:
 山人码LTS 的码表. `_shanren.dict.yaml` 直接导入这份词典, 需放在 Rime 目录根部随方案分发.
 
 ### _pinyin_data.dict.yaml
+- 由 gen-flypy-shanren.py 从 `third_party/pinyin-data/pinyin.txt` 生成.
 
-声调数据; 根据本地 `third_party/pinyin-data/pinyin.txt` 整理为 rime dict 格式, 用作反查显示声调. 数据来自 [pinyin-data](https://github.com/mozillazg/pinyin-data), 由 `gen-flypy-shanren.py` 生成词典.
+声调词典; 用作山人码反查时显示声调. 数据来自 [pinyin-data](https://github.com/mozillazg/pinyin-data).
 
 ## 致谢
 
